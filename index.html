@@ -34,6 +34,12 @@
             <h2>📋 Elenco cicli registrati</h2>
             <button onclick="esportaCSV()">Esporta in CSV (Excel)</button>
             <div id="listaCicli"></div>
+            <h3>💾 Gestione Backup</h3>
+<button onclick="esportaBackupCompleto()">Esporta Backup Completo</button>
+<br><br>
+<label>Seleziona file backup da importare:</label>
+<input type="file" accept=".json" onchange="importaBackupCompleto(this)">
+            
         </div>
     </div>
     <script src="script.js"></script>
