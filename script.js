@@ -75,13 +75,13 @@ function renderLista(){
         const fertileFine = new Date(ovulazione.getTime() + 1 * 24*60*60*1000);
         const prossimoInizio = new Date(dataInizioCiclo.getTime() + imp.lunghezzaCiclo *24*60*60*1000);
         html += `
-            <div style="border:1px solid #ddd; padding:12px; border-radius:8px; margin:10px 0;">
-                <p><strong>Ciclo ${idx+1}</strong></p>
-                <p>Mestruazioni: dal ${c.dataInizio} al ${c.dataFine}</p>
-                <p>Periodo fertile stimato: dal ${fertileInizio.toISOString().split('T')[0]} al ${fertileFine.toISOString().split('T')[0]}</p>
-                <p>Ovulazione stimata: ${ovulazione.toISOString().split('T')[0]}</p>
-                <p>Prossimo inizio ciclo stimato: ${prossimoInizio.toISOString().split('T')[0]}</p>
-                <button onclick="cancellaCiclo(${idx})">Elimina</button>
+            <div style="border:1px solid #ddd; padding:10px; border-radius:8px; margin:8px 0;">
+                <strong>Ciclo ${idx+1}</strong><br>
+                🩸 Mestruazioni: ${c.dataInizio} / ${c.dataFine}<br>
+                🥚 Ovulazione stimata: ${ovulazione.toISOString().split('T')[0]}<br>
+                🌱 Periodo fertile: ${fertileInizio.toISOString().split('T')[0]} / ${fertileFine.toISOString().split('T')[0]}<br>
+                📅 Prossimo ciclo: ${prossimoInizio.toISOString().split('T')[0]}<br>
+                <button onclick="cancellaCiclo(${idx})" style="margin-top:6px;">Elimina</button>
             </div>
         `;
     })
