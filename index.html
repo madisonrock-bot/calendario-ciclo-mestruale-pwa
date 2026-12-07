@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario Ciclo Mestruale</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ffffff">
+</head>
+<body>
+    <div class="container">
+        <h1>🩸 Calendario Ciclo Mestruale</h1>
+        <div id="setupSection">
+            <h2>Impostazioni personali</h2>
+            <label>Durata media mestruazioni (giorni):</label>
+            <input type="number" id="durataMestruazioni" min="1" max="15" value="5">
+            <label>Lunghezza media ciclo (giorni):</label>
+            <input type="number" id="lunghezzaCiclo" min="21" max="45" value="28">
+            <button onclick="salvaImpostazioni()">Salva impostazioni</button>
+        </div>
+
+        <div id="mainApp" style="display:none;">
+            <h2>Aggiungi nuovo ciclo</h2>
+            <label>Data inizio mestruazioni:</label>
+            <input type="date" id="dataInizio">
+            <label>Data fine mestruazioni:</label>
+            <input type="date" id="dataFine">
+            <button onclick="aggiungiCiclo()">Salva ciclo</button>
+
+            <h2>📊 Previsione prossimo ciclo</h2>
+            <div id="previsioneBox"></div>
+
+            <h2>📋 Elenco cicli registrati</h2>
+            <button onclick="esportaCSV()">Esporta in CSV (Excel)</button>
+            <div id="listaCicli"></div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
