@@ -37,6 +37,16 @@ function caricaImpostazioni(){
     }
 }
 
+function aggiornaDataFine(){
+    const dataInizioVal = document.getElementById("dataInizio").value;
+    const impostazioni = JSON.parse(localStorage.getItem("impostazioni"));
+    if(dataInizioVal && impostazioni){
+        const dataInizio = new Date(dataInizioVal);
+        dataInizio.setDate(dataInizio.getDate() + (impostazioni.durataMestruazioni - 1));
+        document.getElementById("dataFine").value = dataInizio.toISOString().split('T')[0];
+    }
+}
+
 function aggiungiCiclo(){
     const inizio = document.getElementById("dataInizio").value;
     const fine = document.getElementById("dataFine").value;
@@ -95,6 +105,43 @@ function esportaCSV(){
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+}
+
+// ✅ FUNZIONI NUOVE: ESPORTA BACKUP COMPLETO E IMPORTA BACKUP
+function esportaBackupCompleto(){
+    const backup = {
+        impostazioni: JSON.parse(localStorage.getItem("impostazioni")),
+        cicli: JSON.parse(localStorage.getItem("cicli"))
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {type : 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "backup_calendario_ciclo_mestruale.json";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+
+function importaBackupCompleto(fileInput){
+    const file = fileInput.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e){
+        try{
+            const datiBackup = JSON.parse(e.target.result);
+            if(confirm("ATTENZIONE: verranno sovrascritti tutti i dati attuali! Vuoi continuare?")){
+                localStorage.setItem("impostazioni", JSON.stringify(datiBackup.impostazioni));
+                localStorage.setItem("cicli", JSON.stringify(datiBackup.cicli));
+                caricaImpostazioni();
+                alert("Backup ripristinato correttamente! Ricarica la pagina!");
+            }
+        }catch(err){
+            alert("File di backup non valido!");
+        }
+    }
+    reader.readAsText(file);
 }
 
 mostraAvvisoIniziale();
