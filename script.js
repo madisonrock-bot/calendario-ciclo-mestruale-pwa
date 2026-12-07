@@ -1,3 +1,6 @@
+let meseVisualizzato = new Date().getMonth();
+let annoVisualizzato = new Date().getFullYear();
+
 function mostraAvvisoIniziale(){
     const avvisoDiv = document.createElement("div");
     avvisoDiv.id = "avvisoPopup";
@@ -86,17 +89,36 @@ function renderLista(){
     disegnaCalendario();
 }
 
-// ✅ FUNZIONE NUOVA: DISEGNA IL CALENDARIO MENSILE
+function mesePrecedente(){
+    meseVisualizzato--;
+    if(meseVisualizzato < 0){
+        meseVisualizzato = 11;
+        annoVisualizzato--;
+    }
+    disegnaCalendario();
+}
+
+function meseSuccessivo(){
+    meseVisualizzato++;
+    if(meseVisualizzato > 11){
+        meseVisualizzato = 0;
+        annoVisualizzato++;
+    }
+    disegnaCalendario();
+}
+
 function disegnaCalendario(){
-    const oggi = new Date();
-    const meseCorrente = oggi.getMonth();
-    const annoCorrente = oggi.getFullYear();
-    const primoGiornoMese = new Date(annoCorrente, meseCorrente, 1);
-    const ultimoGiornoMese = new Date(annoCorrente, meseCorrente +1, 0);
+    const primoGiornoMese = new Date(annoVisualizzato, meseVisualizzato, 1);
+    const ultimoGiornoMese = new Date(annoVisualizzato, meseVisualizzato +1, 0);
     const cicli = JSON.parse(localStorage.getItem("cicli")) || [];
     const imp = JSON.parse(localStorage.getItem("impostazioni"));
 
-    let calendarioHtml = `<h2>📅 Calendario ${primoGiornoMese.toLocaleDateString('it-IT',{month:'long', year:'numeric'})}</h2>
+    let calendarioHtml = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:15px 0;">
+        <button onclick="mesePrecedente()">◀ Mese precedente</button>
+        <strong>${primoGiornoMese.toLocaleDateString('it-IT',{month:'long', year:'numeric'})}</strong>
+        <button onclick="meseSuccessivo()">Mese successivo ▶</button>
+    </div>
     <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:4px;">
     <div style="text-align:center; font-weight:bold;">Lun</div>
     <div style="text-align:center; font-weight:bold;">Mar</div>
@@ -106,16 +128,14 @@ function disegnaCalendario(){
     <div style="text-align:center; font-weight:bold;">Sab</div>
     <div style="text-align:center; font-weight:bold;">Dom</div>`;
 
-    // Spazi vuoti prima del primo giorno del mese
     let giornoSettimana = primoGiornoMese.getDay();
     if(giornoSettimana === 0) giornoSettimana =7;
     for(let s=1; s < giornoSettimana; s++){
         calendarioHtml += `<div></div>`;
     }
 
-    // Giorni del mese
     for(let g=1; g <= ultimoGiornoMese.getDate(); g++){
-        const dataGiorno = new Date(annoCorrente, meseCorrente, g);
+        const dataGiorno = new Date(annoVisualizzato, meseVisualizzato, g);
         const dataStringa = dataGiorno.toISOString().split('T')[0];
         let coloreSfondo = "#ffffff";
 
@@ -125,15 +145,12 @@ function disegnaCalendario(){
             const fertileInizio = new Date(ovulazione.getTime() - 5 * 24*60*60*1000);
             const fertileFine = new Date(ovulazione.getTime() + 1 * 24*60*60*1000);
 
-            // Giorni mestruazioni
             if(dataGiorno >= new Date(c.dataInizio) && dataGiorno <= new Date(c.dataFine)){
                 coloreSfondo="#ffb6c1";
             }
-            // Periodo fertile
             if(dataGiorno >= fertileInizio && dataGiorno <= fertileFine){
                 coloreSfondo="#fff8b0";
             }
-            // Giorno ovulazione
             if(dataStringa === ovulazione.toISOString().split('T')[0]){
                 coloreSfondo="#ffb366";
             }
@@ -162,8 +179,8 @@ function esportaCSV(){
     })
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download","cicli_mestruali.csv");
+    link.href = encodedUri;
+    link.download = "cicli_mestruali.csv";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -181,7 +198,6 @@ function esportaBackupCompleto(){
     link.download = "backup_calendario_ciclo_mestruale.json";
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
     URL.revokeObjectURL(url);
 }
 
@@ -207,3 +223,4 @@ function importaBackupCompleto(fileInput){
 
 mostraAvvisoIniziale();
 caricaImpostazioni();
+        
