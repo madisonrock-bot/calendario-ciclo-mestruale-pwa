@@ -83,6 +83,68 @@ function renderLista(){
         `;
     })
     document.getElementById("listaCicli").innerHTML = html;
+    disegnaCalendario();
+}
+
+// ✅ FUNZIONE NUOVA: DISEGNA IL CALENDARIO MENSILE
+function disegnaCalendario(){
+    const oggi = new Date();
+    const meseCorrente = oggi.getMonth();
+    const annoCorrente = oggi.getFullYear();
+    const primoGiornoMese = new Date(annoCorrente, meseCorrente, 1);
+    const ultimoGiornoMese = new Date(annoCorrente, meseCorrente +1, 0);
+    const cicli = JSON.parse(localStorage.getItem("cicli")) || [];
+    const imp = JSON.parse(localStorage.getItem("impostazioni"));
+
+    let calendarioHtml = `<h2>📅 Calendario ${primoGiornoMese.toLocaleDateString('it-IT',{month:'long', year:'numeric'})}</h2>
+    <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:4px;">
+    <div style="text-align:center; font-weight:bold;">Lun</div>
+    <div style="text-align:center; font-weight:bold;">Mar</div>
+    <div style="text-align:center; font-weight:bold;">Mer</div>
+    <div style="text-align:center; font-weight:bold;">Gio</div>
+    <div style="text-align:center; font-weight:bold;">Ven</div>
+    <div style="text-align:center; font-weight:bold;">Sab</div>
+    <div style="text-align:center; font-weight:bold;">Dom</div>`;
+
+    // Spazi vuoti prima del primo giorno del mese
+    let giornoSettimana = primoGiornoMese.getDay();
+    if(giornoSettimana === 0) giornoSettimana =7;
+    for(let s=1; s < giornoSettimana; s++){
+        calendarioHtml += `<div></div>`;
+    }
+
+    // Giorni del mese
+    for(let g=1; g <= ultimoGiornoMese.getDate(); g++){
+        const dataGiorno = new Date(annoCorrente, meseCorrente, g);
+        const dataStringa = dataGiorno.toISOString().split('T')[0];
+        let coloreSfondo = "#ffffff";
+
+        cicli.forEach(c=>{
+            const dataInizioCiclo = new Date(c.dataInizio);
+            const ovulazione = new Date(dataInizioCiclo.getTime() + (imp.lunghezzaCiclo -14)*24*60*60*1000);
+            const fertileInizio = new Date(ovulazione.getTime() - 5 * 24*60*60*1000);
+            const fertileFine = new Date(ovulazione.getTime() + 1 * 24*60*60*1000);
+
+            // Giorni mestruazioni
+            if(dataGiorno >= new Date(c.dataInizio) && dataGiorno <= new Date(c.dataFine)){
+                coloreSfondo="#ffb6c1";
+            }
+            // Periodo fertile
+            if(dataGiorno >= fertileInizio && dataGiorno <= fertileFine){
+                coloreSfondo="#fff8b0";
+            }
+            // Giorno ovulazione
+            if(dataStringa === ovulazione.toISOString().split('T')[0]){
+                coloreSfondo="#ffb366";
+            }
+        })
+        calendarioHtml += `<div style="background:${coloreSfondo}; border:1px solid #ddd; padding:8px; text-align:center; border-radius:4px;">${g}</div>`;
+    }
+    calendarioHtml += `</div>
+    <div style="margin-top:15px;">
+        <p>🔴 Mestruazioni | 🟡 Periodo fertile | 🟠 Giorno ovulazione (TUTTE STIME INDICATIVE!)</p>
+    </div>`;
+    document.getElementById("contenitoreCalendario").innerHTML = calendarioHtml;
 }
 
 function cancellaCiclo(index){
@@ -107,7 +169,6 @@ function esportaCSV(){
     document.body.removeChild(link);
 }
 
-// ✅ FUNZIONI NUOVE: ESPORTA BACKUP COMPLETO E IMPORTA BACKUP
 function esportaBackupCompleto(){
     const backup = {
         impostazioni: JSON.parse(localStorage.getItem("impostazioni")),
