@@ -145,9 +145,13 @@ function disegnaCalendario(){
             const fertileInizio = new Date(ovulazione.getTime() - 5 * 24*60*60*1000);
             const fertileFine = new Date(ovulazione.getTime() + 1 * 24*60*60*1000);
 
-            if(dataGiorno >= new Date(c.dataInizio) && dataGiorno <= new Date(c.dataFine)){
-                coloreSfondo="#ffb6c1";
-            }
+            const giornoInizio = new Date(c.dataInizio + 'T00:00:00');
+const giornoFine = new Date(c.dataFine + 'T23:59:59');
+
+            if(dataGiorno >= giornoInizio && dataGiorno <= giornoFine){
+    coloreSfondo="#ffb6c1";
+}
+            
             if(dataGiorno >= fertileInizio && dataGiorno <= fertileFine){
                 coloreSfondo="#fff8b0";
             }
