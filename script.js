@@ -116,7 +116,7 @@ function disegnaCalendario(){
     let calendarioHtml = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin:15px 0;">
         <button onclick="mesePrecedente()">◀ Mese precedente</button>
-        <strong>${primoGiornoMese.toLocaleDateString('it-IT',{month:'long', year:'numeric'})}</strong>
+        <strong>${primoGiornoMese.toLocaleDateString('it-IT',{month:'long', year:'numeric'}).replace(/^\w/, c => c.toUpperCase())}</strong>
         <button onclick="meseSuccessivo()">Mese successivo ▶</button>
     </div>
     <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:4px;">
