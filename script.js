@@ -53,12 +53,13 @@ function aggiornaDataFine(){
 function aggiungiCiclo(){
     const inizio = document.getElementById("dataInizio").value;
     const fine = document.getElementById("dataFine").value;
+    const intensita = parseInt(document.getElementById("intensitaCiclo").value);
     if(!inizio || !fine){
         alert("Inserisci entrambe le date!");
         return;
     }
     const cicli = JSON.parse(localStorage.getItem("cicli")) || [];
-    cicli.push({dataInizio:inizio, dataFine:fine});
+    cicli.push({dataInizio:inizio, dataFine:fine, intensita:intensita});
     cicli.sort((a,b)=> new Date(a.dataInizio) - new Date(b.dataInizio));
     localStorage.setItem("cicli", JSON.stringify(cicli));
     renderLista();
@@ -74,9 +75,12 @@ function renderLista(){
         const fertileInizio = new Date(ovulazione.getTime() - 5 * 24*60*60*1000);
         const fertileFine = new Date(ovulazione.getTime() + 1 * 24*60*60*1000);
         const prossimoInizio = new Date(dataInizioCiclo.getTime() + imp.lunghezzaCiclo *24*60*60*1000);
+        // Gocce dinamiche
+        const gocce = "🩸".repeat(c.intensita);
         html += `
             <div style="border:1px solid #ddd; padding:10px; border-radius:8px; margin:8px 0;">
                 <strong>Ciclo ${idx+1}</strong><br>
+                ${gocce}<br>
                 🩸 Mestruazioni: ${c.dataInizio} / ${c.dataFine}<br>
                 🥚 Ovulazione stimata: ${ovulazione.toISOString().split('T')[0]}<br>
                 🌱 Periodo fertile: ${fertileInizio.toISOString().split('T')[0]} / ${fertileFine.toISOString().split('T')[0]}<br>
