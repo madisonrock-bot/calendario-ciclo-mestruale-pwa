@@ -75,7 +75,6 @@ function renderLista(){
         const fertileInizio = new Date(ovulazione.getTime() - 5 * 24*60*60*1000);
         const fertileFine = new Date(ovulazione.getTime() + 1 * 24*60*60*1000);
         const prossimoInizio = new Date(dataInizioCiclo.getTime() + imp.lunghezzaCiclo *24*60*60*1000);
-        // Gocce dinamiche
         const gocce = "🩸".repeat(c.intensita);
         html += `
             <div style="border:1px solid #ddd; padding:10px; border-radius:8px; margin:8px 0;">
@@ -140,34 +139,21 @@ function disegnaCalendario(){
 
     for(let g=1; g <= ultimoGiornoMese.getDate(); g++){
         const dataGiorno = new Date(annoVisualizzato, meseVisualizzato, g);
-        const dataGiorno = new Date(annoVisualizzato, meseVisualizzato, g);
-
-// ✅ Nuovo codice:
-const anno = dataGiorno.getFullYear();
-const mese = String(dataGiorno.getMonth() + 1).padStart(2, '0');
-const giorno = String(dataGiorno.getDate()).padStart(2, '0');
-const dataStringa = `${anno}-${mese}-${giorno}`;
-
-const oggi = new Date();
-const annoOggi = oggi.getFullYear();
-const meseOggi = String(oggi.getMonth() + 1).padStart(2, '0');
-const giornoOggi = String(oggi.getDate()).padStart(2, '0');
-const oggiStringa = `${annoOggi}-${meseOggi}-${giornoOggi}`;
-const eOggi = dataStringa === oggiStringa;
-let bordoOggi = eOggi ? "border:2px solid #e91e63; box-shadow: 0 0 4px rgba(233,30,99,0.4);" : "";
         
-        
+        const anno = dataGiorno.getFullYear();
+        const mese = String(dataGiorno.getMonth() + 1).padStart(2, '0');
+        const giorno = String(dataGiorno.getDate()).padStart(2, '0');
+        const dataStringa = `${anno}-${mese}-${giorno}`;
 
-// ✅ Evidenzia GIORNO ODIERNO
-const oggi = new Date();
-const annoOggi = oggi.getFullYear();
-const meseOggi = String(oggi.getMonth() + 1).padStart(2, '0');
-const giornoOggi = String(oggi.getDate()).padStart(2, '0');
-const oggiStringa = `${annoOggi}-${meseOggi}-${giornoOggi}`;
-const eOggi = dataStringa === oggiStringa;
-let bordoOggi = eOggi ? "border:2px solid #e91e63; box-shadow: 0 0 4px rgba(233,30,99,0.4);" : "";
+        const oggi = new Date();
+        const annoOggi = oggi.getFullYear();
+        const meseOggi = String(oggi.getMonth() + 1).padStart(2, '0');
+        const giornoOggi = String(oggi.getDate()).padStart(2, '0');
+        const oggiStringa = `${annoOggi}-${meseOggi}-${giornoOggi}`;
+        const eOggi = dataStringa === oggiStringa;
+        let bordoOggi = eOggi ? "border:2px solid #e91e63; box-shadow: 0 0 4px rgba(233,30,99,0.4);" : "";
         
-let coloreSfondo = "#ffffff";
+        let coloreSfondo = "#ffffff";
         
         cicli.forEach(c=>{
             const dataInizioCiclo = new Date(c.dataInizio);
@@ -176,16 +162,22 @@ let coloreSfondo = "#ffffff";
             const fertileFine = new Date(ovulazione.getTime() + 1 * 24*60*60*1000);
 
             const giornoInizio = new Date(c.dataInizio + 'T00:00:00');
-const giornoFine = new Date(c.dataFine + 'T23:59:59');
+            const giornoFine = new Date(c.dataFine + 'T23:59:59');
 
             if(dataGiorno >= giornoInizio && dataGiorno <= giornoFine){
-    coloreSfondo="#ffb6c1";
-}
+                coloreSfondo="#ffb6c1";
+            }
             
             if(dataGiorno >= fertileInizio && dataGiorno <= fertileFine){
                 coloreSfondo="#fff8b0";
             }
-            if(dataStringa === ovulazione.toISOString().split('T')[0]){
+            
+            const ovAnno = ovulazione.getFullYear();
+            const ovMese = String(ovulazione.getMonth() + 1).padStart(2, '0');
+            const ovGiorno = String(ovulazione.getDate()).padStart(2, '0');
+            const ovStringa = `${ovAnno}-${ovMese}-${ovGiorno}`;
+            
+            if(dataStringa === ovStringa){
                 coloreSfondo="#ffb366";
             }
         })
@@ -257,4 +249,3 @@ function importaBackupCompleto(fileInput){
 
 mostraAvvisoIniziale();
 caricaImpostazioni();
-        
