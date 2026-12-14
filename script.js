@@ -141,8 +141,16 @@ function disegnaCalendario(){
     for(let g=1; g <= ultimoGiornoMese.getDate(); g++){
         const dataGiorno = new Date(annoVisualizzato, meseVisualizzato, g);
         const dataStringa = dataGiorno.toISOString().split('T')[0];
-        let coloreSfondo = "#ffffff";
+        
 
+// ✅ Evidenzia GIORNO ODIERNO
+const oggi = new Date();
+const oggiStringa = oggi.toISOString().split('T')[0];
+const eOggi = dataStringa === oggiStringa;
+let bordoOggi = eOggi ? "border:2px solid #e91e63; box-shadow: 0 0 4px rgba(233,30,99,0.4);" : "";
+        
+let coloreSfondo = "#ffffff";
+        
         cicli.forEach(c=>{
             const dataInizioCiclo = new Date(c.dataInizio);
             const ovulazione = new Date(dataInizioCiclo.getTime() + (imp.lunghezzaCiclo -14)*24*60*60*1000);
@@ -163,7 +171,7 @@ const giornoFine = new Date(c.dataFine + 'T23:59:59');
                 coloreSfondo="#ffb366";
             }
         })
-        calendarioHtml += `<div style="background:${coloreSfondo}; border:1px solid #ddd; padding:8px; text-align:center; border-radius:4px;">${g}</div>`;
+        calendarioHtml += `<div style="background:${coloreSfondo}; border:1px solid #ddd; padding:8px; text-align:center; border-radius:4px; ${bordoOggi}">${g}</div>`;
     }
     calendarioHtml += `</div>
     <div style="margin-top:15px;">
