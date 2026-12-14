@@ -140,12 +140,30 @@ function disegnaCalendario(){
 
     for(let g=1; g <= ultimoGiornoMese.getDate(); g++){
         const dataGiorno = new Date(annoVisualizzato, meseVisualizzato, g);
-        const dataStringa = dataGiorno.toISOString().split('T')[0];
+        const dataGiorno = new Date(annoVisualizzato, meseVisualizzato, g);
+
+// ✅ Nuovo codice:
+const anno = dataGiorno.getFullYear();
+const mese = String(dataGiorno.getMonth() + 1).padStart(2, '0');
+const giorno = String(dataGiorno.getDate()).padStart(2, '0');
+const dataStringa = `${anno}-${mese}-${giorno}`;
+
+const oggi = new Date();
+const annoOggi = oggi.getFullYear();
+const meseOggi = String(oggi.getMonth() + 1).padStart(2, '0');
+const giornoOggi = String(oggi.getDate()).padStart(2, '0');
+const oggiStringa = `${annoOggi}-${meseOggi}-${giornoOggi}`;
+const eOggi = dataStringa === oggiStringa;
+let bordoOggi = eOggi ? "border:2px solid #e91e63; box-shadow: 0 0 4px rgba(233,30,99,0.4);" : "";
+        
         
 
 // ✅ Evidenzia GIORNO ODIERNO
 const oggi = new Date();
-const oggiStringa = oggi.toISOString().split('T')[0];
+const annoOggi = oggi.getFullYear();
+const meseOggi = String(oggi.getMonth() + 1).padStart(2, '0');
+const giornoOggi = String(oggi.getDate()).padStart(2, '0');
+const oggiStringa = `${annoOggi}-${meseOggi}-${giornoOggi}`;
 const eOggi = dataStringa === oggiStringa;
 let bordoOggi = eOggi ? "border:2px solid #e91e63; box-shadow: 0 0 4px rgba(233,30,99,0.4);" : "";
         
