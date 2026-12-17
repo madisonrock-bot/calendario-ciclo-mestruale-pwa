@@ -199,9 +199,10 @@ function cancellaCiclo(index){
 
 function esportaCSV(){
     const cicli = JSON.parse(localStorage.getItem("cicli")) || [];
-    let csvContent = "data:text/csv;charset=utf-8,Data Inizio Mestruazioni,Data Fine Mestruazioni\n";
+    let csvContent = "data:text/csv;charset=utf-8,Data Inizio Mestruazioni,Data Fine Mestruazioni,Intensità\n";
     cicli.forEach(riga=>{
-        csvContent += `${riga.dataInizio},${riga.dataFine}\n`;
+        const gocce = "🩸".repeat(riga.intensita || 1);
+        csvContent += `${riga.dataInizio},${riga.dataFine},${gocce}\n`;
     })
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
@@ -221,9 +222,10 @@ function esportaBackupCompleto(){
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "backup_calendario_ciclo_mestruale.json";
+    link.download = "backup_calendario_ciclo.json";
     document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
     URL.revokeObjectURL(url);
 }
 
@@ -238,13 +240,89 @@ function importaBackupCompleto(fileInput){
                 localStorage.setItem("impostazioni", JSON.stringify(datiBackup.impostazioni));
                 localStorage.setItem("cicli", JSON.stringify(datiBackup.cicli));
                 caricaImpostazioni();
-                alert("Backup ripristinato correttamente! Ricarica la pagina!");
+                alert("✅ Backup ripristinato correttamente!");
+                renderLista();
             }
         }catch(err){
-            alert("File di backup non valido!");
+            alert("❌ File di backup non valido!");
         }
     }
     reader.readAsText(file);
+    fileInput.value = "";
+}
+
+// ==================== NOTIFICHE ====================
+function richiediPermessoNotifiche(){
+    if ('Notification' in window && Notification.permission !== 'granted') {
+        Notification.requestPermission().then(permesso => {
+            if(permesso === 'granted') {
+                alert("🔔 Notifiche attivate! Riceverai promemoria sul tuo ciclo.");
+                salvaPromemoriaGiornaliero();
+            }
+        });
+    } else if (Notification.permission === 'granted') {
+        alert("✅ Le notifiche sono già attive!");
+    }
+}
+
+function mostraNotifica(titolo, messaggio){
+    if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(titolo, {
+            body: messaggio,
+            icon: "icon.png",
+            badge: "icon.png",
+            tag: "ciclo-mestruale"
+        });
+    }
+}
+
+function calcolaProssimoPromemoria(){
+    const cicli = JSON.parse(localStorage.getItem("cicli")) || [];
+    const imp = JSON.parse(localStorage.getItem("impostazioni"));
+    if(!imp || cicli.length === 0) return null;
+    
+    const ultimo = cicli[cicli.length - 1];
+    const ultimoInizio = new Date(ultimo.dataInizio);
+    
+    const prossimoInizio = new Date(ultimoInizio.getTime() + imp.lunghezzaCiclo * 24*60*60*1000);
+    const ovulazione = new Date(ultimoInizio.getTime() + (imp.lunghezzaCiclo -14)*24*60*60*1000);
+    const fertileInizio = new Date(ovulazione.getTime() - 5 * 24*60*60*1000);
+    
+    const oggi = new Date();
+    const oggiSemplice = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate());
+    
+    if(oggiSemplice.getTime() === fertileInizio.getTime()){
+        return {titolo: "🌱 Inizio periodo fertile", messaggio: "Il tuo periodo fertile è iniziato!"};
+    } else if(oggiSemplice.getTime() === ovulazione.getTime()){
+        return {titolo: "🥚 Giorno di ovulazione", messaggio: "Oggi è il giorno stimato dell'ovulazione!"};
+    } else if(oggiSemplice.getTime() === prossimoInizio.getTime()){
+        return {titolo: "🩸 Inizio nuovo ciclo", messaggio: "È previsto l'inizio delle mestruazioni oggi!"};
+    }
+    return null;
+}
+
+function inviaNotificaGiornaliera(){
+    const oggi = new Date().toDateString();
+    const ultimoInvio = localStorage.getItem("ultimaNotifica");
+    
+    if(ultimoInvio === oggi) return;
+    
+    const promemoria = calcolaProssimoPromemoria();
+    if(promemoria){
+        mostraNotifica(promemoria.titolo, promemoria.messaggio);
+        localStorage.setItem("ultimaNotifica", oggi);
+    }
+}
+
+function salvaPromemoriaGiornaliero(){
+    if ('Notification' in window && Notification.permission === 'granted') {
+        inviaNotificaGiornaliera();
+        setInterval(inviaNotificaGiornaliera, 60 * 60 * 1000);
+    }
+}
+
+if ('Notification' in window && Notification.permission === 'granted') {
+    salvaPromemoriaGiornaliero();
 }
 
 mostraAvvisoIniziale();
